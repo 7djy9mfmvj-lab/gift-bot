@@ -1,0 +1,27 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:15-alpine
+    container_name: gift_bot_db
+    environment:
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: hjccbz
+      POSTGRES_DB: gift_bot
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    restart: unless-stopped
+
+  bot:
+    build: . 
+    container_name: gift_bot_app
+    restart: unless-stopped
+    depends_on:
+      - postgres 
+    environment:
+      - DATABASE_URL=postgresql+asyncpg://admin:hjccbz@postgres:5432/gift_bot
+
+volumes:
+  postgres_data:
